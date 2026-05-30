@@ -1,0 +1,25 @@
+﻿VCP Code,VCP Code Name,Read-Write,Current Value,Maximum Value,Possible Values
+02,New Control Value,Read+Write,1,2,
+04,Restore Factory Defaults,Write Only,,1,
+05,Restore Factory Luminance/ Contrast,Write Only,,1,
+08,Restore Factory Color Defaults,Write Only,,1,
+0B,Color Temperature Increment,Read Only,0,,
+0C,Color Temperature Request,Read+Write,0,0,
+10,Brightness,Read+Write,36,100,
+12,Contrast,Read+Write,70,100,
+14,Select Color Preset,Read+Write,6,13,"5, 6, 8, 11"
+16,Video Gain (Drive): Red,Read+Write,50,100,
+18,Video Gain (Drive): Green,Read+Write,50,100,
+1A,Video Gain (Drive): Blue,Read+Write,50,100,
+60,Input Select,Read+Write,0,4,"15, 17"
+62,Audio: Speaker Volume,Read+Write,100,100,
+8D,Audio Mute / Screen Blank,Read+Write,0,0,"1, 2"
+A8,,Read+Write,0,0,
+AC,Horizontal Frequency,Read Only,11210,,
+AE,Vertical Frequency,Read Only,10018,,
+B6,Display Technology Type,Read Only,3,,
+C6,Application Enable Key,Read Only,0,,
+C8,Display Controller ID,Read+Write,5,65302,
+C9,Display Firmware Level,Read Only,0,,
+D6,Power Mode,Read+Write,0,1,5
+DF,VCP Version,Read Only,513,,

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lumen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0d1117; --surface: #161b22; --surface2: #21262d;
+    --border: #30363d; --accent: #f0b429;
+    --accent-dim: rgba(240,180,41,0.12); --accent-glow: rgba(240,180,41,0.35);
+    --text: #e6edf3; --muted: #7d8590; --danger: #f85149; --ok: #3fb950;
+  }
+  html, body {
+    width: 420px; height: 560px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Syne', sans-serif; user-select: none;
+  }
+
+  .titlebar {
+    -webkit-app-region: drag;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px 10px; border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .titlebar-left { display: flex; align-items: center; gap: 10px; }
+  .app-icon {
+    width: 28px; height: 28px; background: var(--accent-dim);
+    border: 1px solid var(--accent); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .app-title { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .titlebar-controls { -webkit-app-region: no-drag; display: flex; gap: 8px; }
+  .win-btn {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .win-btn:hover { background: var(--surface2); color: var(--text); }
+  .win-btn.close:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .content { padding: 24px 22px 20px; }
+
+  .brightness-display { text-align: center; margin-bottom: 26px; }
+  .brightness-value {
+    font-family: 'DM Mono', monospace; font-size: 84px; font-weight: 300;
+    line-height: 1; color: var(--accent); letter-spacing: -4px;
+    text-shadow: 0 0 40px var(--accent-glow); transition: all 0.1s;
+  }
+  .brightness-unit { font-family: 'DM Mono', monospace; font-size: 20px; color: var(--muted); }
+  .brightness-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+  .slider-ends { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .sun-label { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+  .sun-label.hi { color: var(--accent); font-weight: 500; }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; outline: none; border: 1px solid var(--border); cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+    box-shadow: 0 0 12px var(--accent-glow); margin-top: -8px; cursor: grab;
+    transition: box-shadow 0.15s, transform 0.1s;
+  }
+  input[type=range]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.15); }
+  input[type=range]:disabled { opacity: 0.3; cursor: not-allowed; }
+  input[type=range]:disabled::-webkit-slider-thumb { cursor: not-allowed; }
+
+  .section-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin: 20px 0 10px; }
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+  .preset-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted); font-family: 'DM Mono', monospace; font-size: 13px;
+    padding: 10px 4px; cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.15s;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
+  }
+  .preset-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .preset-btn .pct { font-weight: 500; font-size: 13px; }
+  .preset-btn .nm { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+
+  /* Status bar */
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted);
+    min-height: 44px;
+  }
+  .status-left { display: flex; align-items: center; gap: 8px; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    background: var(--ok); box-shadow: 0 0 6px var(--ok);
+  }
+  .dot.error { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+  .dot.loading {
+    background: var(--accent); box-shadow: 0 0 6px var(--accent-glow);
+    animation: pulse 0.8s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .retry-btn {
+    background: transparent; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px;
+    padding: 4px 10px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .retry-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="titlebar-left">
+    <div class="app-icon">☀</div>
+    <span class="app-title">Lumen</span>
+  </div>
+  <div class="titlebar-controls">
+    <button class="win-btn" id="minBtn" title="Minimize">─</button>
+    <button class="win-btn close" id="closeBtn" title="Close">✕</button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="brightness-display">
+    <div>
+      <span class="brightness-value" id="brightnessVal">—</span><span class="brightness-unit" id="pctSign">%</span>
+    </div>
+    <div class="brightness-label">Display Brightness</div>
+  </div>
+
+  <div class="slider-ends">
+    <span class="sun-label">☽ dim</span>
+    <span class="sun-label hi">☀ bright</span>
+  </div>
+  <input type="range" id="brightnessSlider" min="0" max="100" value="50" step="1" disabled />
+
+  <div class="section-label">Quick presets</div>
+  <div class="presets" id="presets">
+    <button class="preset-btn" data-val="10" disabled><span class="pct">10%</span><span class="nm">Night</span></button>
+    <button class="preset-btn" data-val="30" disabled><span class="pct">30%</span><span class="nm">Dim</span></button>
+    <button class="preset-btn" data-val="70" disabled><span class="pct">70%</span><span class="nm">Work</span></button>
+    <button class="preset-btn" data-val="100" disabled><span class="pct">100%</span><span class="nm">Max</span></button>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-left">
+      <span class="dot loading" id="statusDot"></span>
+      <span id="statusMsg">Starting…</span>
+    </div>
+    <span id="statusDetail" style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;"></span>
+  </div>
+</div>
+
+<script>
+const { ipcRenderer } = require('electron')
+
+const slider = document.getElementById('brightnessSlider')
+const valDisplay = document.getElementById('brightnessVal')
+const pctSign = document.getElementById('pctSign')
+const statusDot = document.getElementById('statusDot')
+const statusMsg = document.getElementById('statusMsg')
+const statusDetail = document.getElementById('statusDetail')
+
+let currentVal = 50
+let debounceTimer = null
+let ready = false
+
+function updateUI(val) {
+  currentVal = val
+  slider.value = val
+  valDisplay.textContent = val
+  slider.style.background = `linear-gradient(to right, #f0b429 0%, #f0b429 ${val}%, #21262d ${val}%, #21262d 100%)`
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.val) === val)
+  })
+}
+
+function setReady(isReady) {
+  ready = isReady
+  slider.disabled = !isReady
+  document.querySelectorAll('.preset-btn').forEach(b => b.disabled = !isReady)
+  if (isReady) pctSign.textContent = '%'
+}
+
+function setStatus(state, msg, detail) {
+  statusDot.className = 'dot'
+  if (state === 'init') statusDot.classList.add('loading')
+  else if (state === 'error') statusDot.classList.add('error')
+  statusMsg.textContent = msg
+  statusDetail.textContent = detail || ''
+}
+
+ipcRenderer.on('status', (event, { state, msg, detail }) => {
+  setStatus(state, msg, detail)
+  if (state === 'ok') setReady(true)
+  if (state === 'error') { valDisplay.textContent = '—'; pctSign.textContent = '' }
+})
+
+ipcRenderer.on('initial-brightness', (event, val) => {
+  updateUI(val)
+  setReady(true)
+})
+
+slider.addEventListener('input', () => {
+  const val = parseInt(slider.value)
+  updateUI(val)
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(async () => {
+    await ipcRenderer.invoke('set-brightness', val)
+  }, 80)
+})
+
+document.getElementById('presets').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.preset-btn')
+  if (!btn || btn.disabled) return
+  const val = parseInt(btn.dataset.val)
+  updateUI(val)
+  await ipcRenderer.invoke('set-brightness', val)
+})
+
+document.getElementById('closeBtn').addEventListener('click', () => ipcRenderer.send('close-window'))
+document.getElementById('minBtn').addEventListener('click', () => ipcRenderer.send('minimize-window'))
+
+document.addEventListener('keydown', (e) => {
+  if (!ready) return
+  let val = currentVal
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') val = Math.min(100, val + 5)
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') val = Math.max(0, val - 5)
+  else if (e.key === 'Escape') { ipcRenderer.send('close-window'); return }
+  else return
+  updateUI(val)
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => ipcRenderer.invoke('set-brightness', val), 80)
+})
+</script>
+</body>
+</html>
